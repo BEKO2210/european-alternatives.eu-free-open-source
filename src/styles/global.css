@@ -4,6 +4,7 @@
 @import '@fontsource/inter/600.css';
 @import '@fontsource/inter/700.css';
 @import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
 
 @config '../../tailwind.config.mjs';
 
@@ -25,6 +26,8 @@
     --color-text-secondary: #d1d5db;
     --color-text-muted: #9ca3af;
     --color-text-accent: #f87171;
+    --home-accent: #f8504f;
+    --font-display: 'Bricolage Grotesque Variable', 'Inter', system-ui, sans-serif;
   }
 
   [data-theme='light'] {
@@ -41,6 +44,7 @@
     --color-accent-green: #166534;
     --color-accent-green-glow: rgba(22, 101, 52, 0.1);
     --color-accent-orange: #9a3412;
+    --home-accent: #dc2626;
   }
 
   html {
@@ -86,6 +90,12 @@
 
   a:hover {
     text-decoration: underline;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 }
 

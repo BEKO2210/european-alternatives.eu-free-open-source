@@ -1,0 +1,985 @@
+---
+import BaseLayout from '../layout/BaseLayout.astro';
+import SearchModal from '../ui/SearchModal.astro';
+import ToolCard from '../tools/ToolCard.astro';
+import { allTools } from '../../data/tools/index';
+import { categories } from '../../data/categories';
+import { getCategoriesWithToolCount } from '../../utils/categories';
+import { getLangFromUrl, useTranslations, getCategoryName } from '../../i18n/utils';
+
+const base = import.meta.env.BASE_URL;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const en = lang === 'en';
+
+const liveTools = allTools.filter((tool) => !tool.deprecatedReason);
+const totalTools = allTools.length;
+const totalCategories = categories.length;
+
+// Newest entries first; ties keep the order of the data files.
+const NEWEST_COUNT = 3;
+const newest = [...liveTools]
+  .sort((a, b) => b.addedDate.localeCompare(a.addedDate))
+  .slice(0, NEWEST_COUNT);
+const newestSlugs = new Set(newest.map((tool) => tool.slug));
+
+// The page used to ship a hidden card for every tool (2.3 MB of HTML) just to
+// pick six at random. A shuffled pool is enough: each build draws a new one,
+// and the browser picks six from it on every visit.
+const POOL_SIZE = 24;
+const VISIBLE = 6;
+const pool = liveTools
+  .filter((tool) => !newestSlugs.has(tool.slug))
+  .map((tool) => ({ tool, order: Math.random() }))
+  .sort((a, b) => a.order - b.order)
+  .slice(0, POOL_SIZE)
+  .map((entry) => entry.tool);
+
+const categoryIndex = getCategoriesWithToolCount(categories, allTools)
+  .map((cat) => ({
+    slug: cat.slug,
+    name: getCategoryName(cat.slug, lang) || cat.name,
+    count: cat.toolCount ?? 0,
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name, lang));
+
+// Names typed into the field as a hint, and offered as shortcuts below it.
+const examples = ['Photoshop', 'Google Drive', 'Slack', 'WhatsApp', 'Notion', 'Microsoft Office', 'ChatGPT', 'Zoom'];
+
+const copy = en
+  ? {
+      title: 'FOSS Alternatives – Your Freedom. Your Code. Your Future.',
+      lead: 'Free instead of',
+      leadRest: 'proprietary software',
+      fieldLabel: 'Which software do you want to replace?',
+      intro: `${totalTools} free and open-source alternatives to Google, Microsoft, Adobe and others. Type the name of what you want to replace.`,
+      examplesLabel: 'Often replaced',
+      browse: `Browse all ${totalTools} tools`,
+      submit: 'Find alternatives',
+      newest: 'Newly added',
+      allTools: 'All tools',
+      random: 'Lucky finds',
+      shuffle: 'Shuffle',
+      categories: `${totalCategories} categories`,
+      categoriesLink: 'With descriptions',
+      missingTitle: 'Is a tool missing?',
+      missingText: 'This collection grows through suggestions. Propose an open-source tool or report outdated details.',
+      suggest: 'Suggest a tool',
+      selfHost: 'Learn self-hosting',
+      insteadOf: 'instead of',
+      allMatches: 'Show every match in the comparison',
+      noMatch: 'No match for',
+      noMatchHint: 'Suggest it',
+      toolsPath: 'en/tools/',
+      categoriesPath: 'en/categories/',
+      comparisonPath: 'en/comparison/',
+      contributePath: 'en/contribute/',
+      selfHostPath: 'en/self-hosting/',
+    }
+  : {
+      title: 'FOSS Alternatives – Deine Freiheit. Dein Code. Deine Zukunft.',
+      lead: 'Frei statt',
+      leadRest: 'proprietärer Software',
+      fieldLabel: 'Welche Software willst du ersetzen?',
+      intro: `${totalTools} freie Open-Source-Alternativen zu Google, Microsoft, Adobe und Co. Tippe ein, was du ersetzen willst.`,
+      examplesLabel: 'Oft ersetzt',
+      browse: `Alle ${totalTools} Tools durchstöbern`,
+      submit: 'Alternativen finden',
+      newest: 'Neu aufgenommen',
+      allTools: 'Alle Tools',
+      random: 'Zufallsfunde',
+      shuffle: 'Neu mischen',
+      categories: `${totalCategories} Kategorien`,
+      categoriesLink: 'Mit Beschreibungen',
+      missingTitle: 'Fehlt ein Tool?',
+      missingText: 'Die Sammlung wächst durch Vorschläge. Schlag ein Open-Source-Tool vor oder melde veraltete Angaben.',
+      suggest: 'Tool vorschlagen',
+      selfHost: 'Selbst hosten lernen',
+      insteadOf: 'statt',
+      allMatches: 'Alle Treffer im Vergleich anzeigen',
+      noMatch: 'Kein Treffer für',
+      noMatchHint: 'Schlag es vor',
+      toolsPath: 'tools/',
+      categoriesPath: 'kategorien/',
+      comparisonPath: 'vergleich/',
+      contributePath: 'mitmachen/',
+      selfHostPath: 'selbst-hosten/',
+    };
+
+const heroVars = [
+  `--hero-desktop-dark:url('${base}hero/desktop-dark.webp')`,
+  `--hero-mobile-dark:url('${base}hero/mobile-dark.webp')`,
+  `--hero-desktop-light:url('${base}hero/desktop-light.webp')`,
+  `--hero-mobile-light:url('${base}hero/mobile-light.webp')`,
+].join(';');
+---
+
+<BaseLayout title={copy.title} isHome>
+  <SearchModal />
+
+  <section class="home-hero" style={heroVars}>
+    <div class="home-hero-art" aria-hidden="true">
+      <div class="hero-bg hero-bg-dark home-hero-image home-hero-image--dark"></div>
+      <video
+        class="hero-bg hero-bg-dark-video home-hero-video"
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-src={`${base}hero/mobile-dark.mp4`}
+      ></video>
+      <div class="hero-bg hero-bg-light home-hero-image home-hero-image--light"></div>
+      <div class="hero-scrim home-hero-layer"></div>
+      <div class="hero-fade-bottom home-hero-fade"></div>
+    </div>
+
+    <div class="home-hero-inner">
+      <form
+        class="finder"
+        id="finder"
+        action={`${base}${copy.comparisonPath}`}
+        method="get"
+        role="search"
+        data-index={`${base}replace-index.json`}
+        data-tool-base={`${base}${t('path.tool')}/`}
+        data-lang={lang}
+        data-examples={JSON.stringify(examples)}
+        data-instead-of={copy.insteadOf}
+        data-all-matches={copy.allMatches}
+        data-no-match={copy.noMatch}
+        data-no-match-hint={copy.noMatchHint}
+        data-contribute={`${base}${copy.contributePath}`}
+      >
+        <h1 class="finder-lead">
+          {copy.lead}<span class="sr-only"> {copy.leadRest}</span>
+        </h1>
+        <div class="finder-field">
+          <input
+            id="finder-input"
+            class="finder-input"
+            name="q"
+            type="text"
+            role="combobox"
+            aria-label={copy.fieldLabel}
+            aria-expanded="false"
+            aria-controls="finder-list"
+            aria-autocomplete="list"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            placeholder={examples[0]}
+          />
+          <div class="finder-panel" id="finder-panel" hidden>
+            <ul class="finder-list" id="finder-list" role="listbox" aria-label={copy.fieldLabel}></ul>
+            <div class="finder-foot" id="finder-foot"></div>
+          </div>
+        </div>
+        <button type="submit" class="sr-only">{copy.submit}</button>
+      </form>
+
+      <p class="home-intro">{copy.intro}</p>
+
+      <div class="home-examples">
+        <span class="home-examples-label" id="examples-label">{copy.examplesLabel}</span>
+        <ul class="home-examples-list" aria-labelledby="examples-label">
+          {examples.slice(0, 6).map((name) => (
+            <li>
+              <a class="home-chip" href={`${base}${copy.comparisonPath}?q=${encodeURIComponent(name)}`} data-example={name}>
+                {name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <a class="home-browse" href={`${base}${copy.toolsPath}`}>{copy.browse}</a>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-newest">
+    <div class="home-section-head">
+      <h2 id="home-newest">{copy.newest}</h2>
+      <a href={`${base}${copy.toolsPath}`}>{copy.allTools}</a>
+    </div>
+    <div class="home-grid">
+      {newest.map((tool) => <ToolCard tool={tool} />)}
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-random">
+    <div class="home-section-head">
+      <h2 id="home-random">{copy.random}</h2>
+      <button type="button" class="home-shuffle" id="home-shuffle" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m18 14 4 4-4 4" /><path d="m18 2 4 4-4 4" />
+          <path d="M2 18h1.97a4 4 0 0 0 3.3-1.7l5.46-8.6A4 4 0 0 1 16.03 6H22" />
+          <path d="M2 6h1.97a4 4 0 0 1 3.6 2.2" /><path d="M22 18h-6.04a4 4 0 0 1-3.3-1.8l-.36-.5" />
+        </svg>
+        {copy.shuffle}
+      </button>
+    </div>
+    <div class="home-grid" id="home-pool">
+      {pool.map((tool, i) => (
+        <div class="home-pool-item" hidden={i >= VISIBLE}>
+          <ToolCard tool={tool} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-categories">
+    <div class="home-section-head">
+      <h2 id="home-categories">{copy.categories}</h2>
+      <a href={`${base}${copy.categoriesPath}`}>{copy.categoriesLink}</a>
+    </div>
+    <ul class="home-index">
+      {categoryIndex.map((cat) => (
+        <li>
+          <a href={`${base}${t('path.category')}/${cat.slug}/`}>
+            <span class="home-index-name">{cat.name}</span>
+            <span class="home-index-count">{cat.count}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="home-section home-closing" aria-labelledby="home-missing">
+    <div>
+      <h2 id="home-missing">{copy.missingTitle}</h2>
+      <p>{copy.missingText}</p>
+    </div>
+    <div class="home-closing-actions">
+      <a class="home-button" href={`${base}${copy.contributePath}`}>{copy.suggest}</a>
+      <a class="home-closing-link" href={`${base}${copy.selfHostPath}`}>{copy.selfHost}</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  type Row = [slug: string, name: string, de: string, en: string, license: string, stars: number, replaces: string[], featured: number];
+  type Hit = { row: Row; score: number; label: string };
+
+  const form = document.getElementById('finder') as HTMLFormElement | null;
+  const input = document.getElementById('finder-input') as HTMLInputElement | null;
+  const panel = document.getElementById('finder-panel');
+  const list = document.getElementById('finder-list');
+  const foot = document.getElementById('finder-foot');
+
+  if (form && input && panel && list && foot) {
+    const cfg = form.dataset;
+    const english = cfg.lang === 'en';
+    const MAX_HITS = 6;
+    let rows: Row[] | null = null;
+    let pending: Promise<void> | null = null;
+    let hits: Hit[] = [];
+    let active = -1;
+
+    const fold = (text: string) =>
+      text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+    const load = () => {
+      pending ??= fetch(cfg.index ?? '')
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+        .then((data: Row[]) => {
+          rows = data;
+        })
+        .catch(() => {
+          // Leave the form usable: Enter still opens the comparison page.
+          pending = null;
+        });
+      return pending;
+    };
+
+    const rank = (haystack: string, needle: string) => {
+      if (haystack === needle) return 100;
+      if (haystack.startsWith(needle)) return 80;
+      if (haystack.includes(` ${needle}`)) return 60;
+      if (haystack.includes(needle)) return 40;
+      return 0;
+    };
+
+    const search = (query: string): Hit[] => {
+      const needle = fold(query.trim());
+      if (!rows || needle.length < 2) return [];
+      const found: Hit[] = [];
+      for (const row of rows) {
+        let score = 0;
+        let label = '';
+        for (const replaced of row[6]) {
+          const s = rank(fold(replaced), needle);
+          if (s > score) {
+            score = s;
+            label = replaced;
+          }
+        }
+        // Typing the name of a free tool should find it too.
+        const own = rank(fold(row[1]), needle) - 10;
+        if (own > score) {
+          score = own;
+          label = '';
+        }
+        if (score > 0) found.push({ row, score, label });
+      }
+      return found.sort((a, b) => b.score - a.score || b.row[7] - a.row[7] || b.row[5] - a.row[5]);
+    };
+
+    const setActive = (index: number) => {
+      active = index;
+      list.querySelectorAll('[role="option"]').forEach((el, i) => {
+        el.setAttribute('aria-selected', String(i === index));
+      });
+      if (index >= 0) {
+        input.setAttribute('aria-activedescendant', `finder-option-${index}`);
+        document.getElementById(`finder-option-${index}`)?.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    };
+
+    const close = () => {
+      panel.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      setActive(-1);
+    };
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
+      const node = document.createElement(tag);
+      node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+
+    const render = () => {
+      const query = input.value.trim();
+      if (fold(query).length < 2 || !rows) {
+        close();
+        return;
+      }
+      const all = search(query);
+      hits = all.slice(0, MAX_HITS);
+      list.replaceChildren();
+      foot.replaceChildren();
+
+      hits.forEach((hit, i) => {
+        const [slug, name, de, enText, license] = hit.row;
+        const item = el('li', 'finder-option');
+        item.id = `finder-option-${i}`;
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', 'false');
+        const link = el('a', 'finder-link');
+        link.href = `${cfg.toolBase}${slug}/`;
+        link.tabIndex = -1;
+        const main = el('span', 'finder-main');
+        main.append(el('span', 'finder-name', name), el('span', 'finder-tagline', english && enText ? enText : de));
+        const meta = el('span', 'finder-meta');
+        if (hit.label) meta.append(el('span', 'finder-instead', `${cfg.insteadOf} ${hit.label}`));
+        meta.append(el('span', 'finder-license', license));
+        link.append(main, meta);
+        item.append(link);
+        item.addEventListener('pointermove', () => {
+          if (active !== i) setActive(i);
+        });
+        list.append(item);
+      });
+
+      if (hits.length === 0) {
+        foot.append(el('span', 'finder-empty', `${cfg.noMatch} „${query}“.`));
+        const suggest = el('a', 'finder-foot-link', cfg.noMatchHint);
+        suggest.href = cfg.contribute ?? '#';
+        foot.append(suggest);
+      } else if (all.length > hits.length) {
+        const more = el('a', 'finder-foot-link', `${cfg.allMatches} (${all.length})`);
+        more.href = `${form.action}?q=${encodeURIComponent(query)}`;
+        foot.append(more);
+      }
+      foot.hidden = foot.childElementCount === 0;
+
+      panel.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      setActive(-1);
+    };
+
+    // --- Hint: example names type themselves into the empty field ---------
+    const examples: string[] = JSON.parse(cfg.examples ?? '[]');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0;
+    let exampleIndex = 0;
+    let shown = examples[0]?.length ?? 0;
+    let erasing = true;
+
+    const idle = () => document.activeElement !== input && input.value === '' && !document.hidden;
+
+    const tick = () => {
+      if (!idle()) {
+        timer = window.setTimeout(tick, 600);
+        return;
+      }
+      const word = examples[exampleIndex];
+      let delay = 75;
+      if (erasing) {
+        shown -= 1;
+        delay = 35;
+        if (shown <= 0) {
+          erasing = false;
+          exampleIndex = (exampleIndex + 1) % examples.length;
+          shown = 0;
+          delay = 320;
+        }
+      } else {
+        shown += 1;
+        if (shown >= word.length) {
+          erasing = true;
+          delay = 2000;
+        }
+      }
+      // A zero-width space keeps the caret line from collapsing mid-cycle.
+      input.placeholder = examples[exampleIndex].slice(0, shown) || '​';
+      timer = window.setTimeout(tick, delay);
+    };
+
+    if (!calm && examples.length > 1) timer = window.setTimeout(tick, 2200);
+
+    // --- Events ----------------------------------------------------------
+    input.addEventListener('focus', () => {
+      load()?.then(render);
+      if (window.matchMedia('(max-width: 767px)').matches) {
+        form.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+      }
+    });
+
+    input.addEventListener('input', () => {
+      if (rows) render();
+      else load()?.then(render);
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (panel.hidden || hits.length === 0) return;
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        const next = active + step;
+        setActive(next < -1 ? hits.length - 1 : next >= hits.length ? -1 : next);
+      } else if (event.key === 'Enter' && active >= 0) {
+        event.preventDefault();
+        const link = document.querySelector<HTMLAnchorElement>(`#finder-option-${active} a`);
+        if (link) window.location.href = link.href;
+      } else if (event.key === 'Escape') {
+        if (!panel.hidden) {
+          event.preventDefault();
+          close();
+        } else {
+          input.value = '';
+        }
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      if (input.value.trim() === '') event.preventDefault();
+    });
+
+    form.addEventListener('focusout', (event) => {
+      const next = (event as FocusEvent).relatedTarget as Node | null;
+      if (!next || !form.contains(next)) window.setTimeout(close, 120);
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-example]').forEach((chip) => {
+      chip.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.clearTimeout(timer);
+        input.value = chip.dataset.example ?? '';
+        input.focus();
+        load()?.then(render);
+      });
+    });
+  }
+
+  // --- Lucky finds: six of the pool, reshuffled on demand -----------------
+  const poolItems = Array.from(document.querySelectorAll<HTMLElement>('#home-pool .home-pool-item'));
+  const shuffleButton = document.getElementById('home-shuffle');
+  const VISIBLE = 6;
+
+  const draw = () => {
+    const order = poolItems.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const chosen = new Set(order.slice(0, VISIBLE));
+    poolItems.forEach((item, i) => {
+      item.hidden = !chosen.has(i);
+    });
+  };
+
+  if (poolItems.length > VISIBLE) {
+    draw();
+    if (shuffleButton) {
+      shuffleButton.hidden = false;
+      shuffleButton.addEventListener('click', draw);
+    }
+  }
+
+  // --- Mobile hero film: fetched only where it is actually shown ---------
+  const film = document.querySelector<HTMLVideoElement>('.home-hero-video');
+  if (film?.dataset.src) {
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const wanted =
+      window.matchMedia('(max-width: 767px)').matches &&
+      document.documentElement.getAttribute('data-theme') !== 'light' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !saveData;
+    if (wanted) {
+      film.src = film.dataset.src;
+      film.play().catch(() => {
+        // Autoplay refused: the still image underneath stays visible.
+      });
+    }
+  }
+</script>
+
+<style>
+  /* ---- Hero ----------------------------------------------------------- */
+  .home-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: min(100svh, 54rem);
+    padding: 7.5rem 1rem 5rem;
+    background: var(--color-bg-primary);
+  }
+
+  .home-hero-art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .home-hero-image,
+  .home-hero-video,
+  .home-hero-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .home-hero-image {
+    background-size: cover;
+    background-position: center;
+  }
+  .home-hero-image--dark {
+    background-image: var(--hero-desktop-dark);
+  }
+  .home-hero-image--light {
+    background-image: var(--hero-desktop-light);
+  }
+  @media (max-width: 767px) {
+    .home-hero-image--dark {
+      background-image: var(--hero-mobile-dark);
+    }
+    .home-hero-image--light {
+      background-image: var(--hero-mobile-light);
+    }
+  }
+
+  .home-hero-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  .home-hero-inner {
+    width: 100%;
+    max-width: 44rem;
+    text-align: center;
+  }
+
+  /* ---- Finder: the headline is the search field ------------------------ */
+  .finder {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .finder-lead,
+  .finder-input {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 9vw, 5rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+
+  .finder-lead {
+    color: var(--color-text-primary);
+  }
+
+  .finder-field {
+    position: relative;
+    margin-top: 0.1em;
+  }
+
+  .finder-input {
+    display: block;
+    width: 100%;
+    padding: 0 0 0.12em;
+    text-align: center;
+    color: var(--home-accent);
+    caret-color: var(--home-accent);
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid color-mix(in srgb, var(--home-accent) 38%, transparent);
+    border-radius: 0;
+    outline: none;
+    transition: border-color 160ms ease-out;
+  }
+  .finder-input::placeholder {
+    color: color-mix(in srgb, var(--home-accent) 62%, transparent);
+    opacity: 1;
+  }
+  :global([data-theme='light']) .finder-input::placeholder {
+    color: color-mix(in srgb, var(--home-accent) 78%, transparent);
+  }
+  .finder-input:hover {
+    border-bottom-color: color-mix(in srgb, var(--home-accent) 65%, transparent);
+  }
+  .finder-input:focus-visible {
+    border-bottom-color: var(--home-accent);
+    box-shadow: 0 3px 0 0 var(--home-accent);
+  }
+
+  .finder-panel {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 0.75rem);
+    left: 50%;
+    width: min(100%, 38rem);
+    transform: translateX(-50%);
+    text-align: left;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 0.875rem;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+    overflow: hidden;
+  }
+  :global([data-theme='light']) .finder-panel {
+    box-shadow: 0 24px 60px rgb(15 23 42 / 0.16);
+  }
+
+  .finder-list {
+    max-height: min(24rem, 50vh);
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.375rem;
+    list-style: none;
+  }
+
+  .finder-list :global(.finder-link) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .finder-list :global(.finder-option[aria-selected='true'] .finder-link),
+  .finder-list :global(.finder-link:hover) {
+    background: color-mix(in srgb, var(--home-accent) 13%, transparent);
+  }
+  .finder-list :global(.finder-main) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .finder-list :global(.finder-name) {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .finder-list :global(.finder-tagline) {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .finder-list :global(.finder-meta) {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: flex-end;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+  .finder-list :global(.finder-instead) {
+    color: var(--color-accent-orange);
+  }
+  @media (max-width: 479px) {
+    .finder-list :global(.finder-instead) {
+      display: none;
+    }
+  }
+
+  .finder-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border);
+  }
+  .finder-foot :global(.finder-foot-link) {
+    font-weight: 500;
+    color: var(--color-text-accent);
+  }
+
+  /* ---- Below the field ------------------------------------------------- */
+  .home-intro {
+    max-width: 34rem;
+    margin: 1.75rem auto 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  .home-examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .home-examples-label {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+  .home-examples-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .home-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    background: color-mix(in srgb, var(--color-bg-secondary) 80%, transparent);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+  }
+  .home-chip:hover {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    border-color: color-mix(in srgb, var(--home-accent) 60%, var(--color-border));
+  }
+
+  .home-browse {
+    display: inline-block;
+    margin-top: 2rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--home-accent) 70%, transparent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .home-browse:hover {
+    text-decoration-color: var(--home-accent);
+  }
+
+  /* ---- Sections -------------------------------------------------------- */
+  .home-section {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 3.5rem 1rem 0;
+  }
+  @media (min-width: 640px) {
+    .home-section {
+      padding: 4.5rem 1.5rem 0;
+    }
+  }
+
+  .home-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .home-section h2 {
+    font-size: clamp(1.5rem, 3.2vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+  }
+  .home-section-head a,
+  .home-shuffle {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-accent);
+  }
+  .home-shuffle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+  .home-shuffle[hidden] {
+    display: none;
+  }
+  .home-shuffle:hover {
+    border-color: color-mix(in srgb, var(--home-accent) 60%, var(--color-border));
+  }
+  .home-shuffle:active svg {
+    transform: rotate(180deg);
+    transition: transform 240ms ease-out;
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  @media (min-width: 768px) {
+    .home-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .home-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .home-grid :global(.tool-card-v2) {
+    height: 100%;
+  }
+
+  /* Category index: a plain, complete register instead of six random cards */
+  .home-index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+  @media (min-width: 768px) {
+    .home-index {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+  @media (min-width: 1100px) {
+    .home-index {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .home-index a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 0;
+    font-size: 0.9375rem;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .home-index a:hover {
+    color: var(--color-text-primary);
+    border-bottom-color: var(--home-accent);
+  }
+  .home-index-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-index-count {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .home-closing {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 4.5rem;
+    padding-top: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  @media (min-width: 768px) {
+    .home-closing {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3rem;
+    }
+  }
+  .home-closing p {
+    max-width: 36rem;
+    margin-top: 0.5rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+  .home-closing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .home-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    background: #dc2626;
+    border-radius: 0.5rem;
+  }
+  .home-button:hover {
+    text-decoration: none;
+    background: #b91c1c;
+  }
+  .home-closing-link {
+    font-weight: 500;
+    color: var(--color-text-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-shuffle:active svg {
+      transform: none;
+    }
+  }
+</style>

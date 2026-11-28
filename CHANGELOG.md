@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Home page rebuilt around a "free instead of …" finder: type a proprietary product and get its open-source alternatives, with keyboard navigation and a no-JavaScript fallback to the comparison page.
+- Home page now lists the newest entries, a reshufflable set of random tools, and a complete category index.
+- Header: clearer current-page marker, hover states that work in the light theme, 44 px touch targets, and a mobile menu that holds language and theme and closes on Escape or outside click.
+- Headings use the self-hosted Bricolage Grotesque typeface.
+
+### Performance
+
+- Home page HTML reduced from about 2.3 MB to 140 KB by no longer rendering a hidden card for every tool.
+- Hero images converted from PNG (1.0–1.3 MB each) to WebP (28–60 KB); only the image for the active theme is downloaded.
+- The mobile hero video is fetched only on small dark-theme screens, not on desktop.
+
 ## [2.0.0] - 2026-08-11
 
 ### Added

@@ -114,6 +114,13 @@ const sortedEntries = Array.from(replacementMap.entries()).sort((a, b) => a[0].l
 
   searchInput?.addEventListener('input', () => filterRows(searchInput.value));
 
+  // Deep link from the home page finder: /…/?q=Photoshop
+  const initialTerm = new URLSearchParams(window.location.search).get('q');
+  if (initialTerm && searchInput) {
+    searchInput.value = initialTerm;
+    filterRows(initialTerm);
+  }
+
   suggestions.forEach(btn => {
     btn.addEventListener('click', () => {
       const term = (btn as HTMLElement).dataset.term ?? '';
