@@ -121,7 +121,7 @@ const t = useTranslations(lang);
         </span>
         <button
           type="button"
-          class="filter-clear-btn hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
+          class="filter-clear-btn hidden items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors"
           style="background: transparent; color: var(--color-text-muted); border: 1px solid var(--color-border)"
         >
           <Icon name="lucide:x" size={11} />
@@ -165,6 +165,11 @@ const t = useTranslations(lang);
     background-color: rgba(239, 68, 68, 0.15) !important;
     border-color: rgba(239, 68, 68, 0.45) !important;
     color: #fca5a5 !important;
+  }
+  /* `hidden` and `inline-flex` both set display; keep the button hidden until
+     a filter is active. */
+  .filter-clear-btn:not(.hidden) {
+    display: inline-flex;
   }
   .filter-clear-btn:hover {
     color: var(--color-text-primary) !important;

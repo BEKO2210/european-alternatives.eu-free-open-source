@@ -75,14 +75,14 @@ function isActive(href: string): boolean {
           id="search-trigger"
           type="button"
           class="nav-search"
-          aria-label={t('nav.searchOpen')}
+          aria-keyshortcuts="Control+K Meta+K"
           aria-haspopup="dialog"
         >
           <svg class="w-[18px] h-[18px] sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
-          <span class="hidden sm:inline">{searchLabel}</span>
-          <kbd class="nav-kbd hidden md:inline-flex" id="search-shortcut-hint">⌘K</kbd>
+          <span class="sr-only sm:not-sr-only">{searchLabel}</span>
+          <kbd class="nav-kbd hidden md:inline-flex" id="search-shortcut-hint" aria-hidden="true">⌘K</kbd>
         </button>
 
         <button

@@ -28,3 +28,7 @@ public/pagefind/
 # Python bytecode cache
 __pycache__/
 *.pyc
+
+# Playwright
+test-results/
+playwright-report/
