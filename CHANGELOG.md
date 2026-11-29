@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Header: clearer current-page marker, hover states that work in the light theme, 44 px touch targets, and a mobile menu that holds language and theme and closes on Escape or outside click.
 - Headings use the self-hosted Bricolage Grotesque typeface.
 
+### Fixed
+
+- Accessibility: the search button's accessible name now matches its visible label, links inside running text are underlined instead of relying on colour, the "+N" hint on tool cards meets contrast, the code block on the contribute page is keyboard-scrollable, and the "clear filters" button no longer shows while no filter is active.
+
+### Added
+
+- Playwright browser tests and an axe-core accessibility audit (WCAG 2.2 AA) over every page template in both languages and themes; run with `npm test` after `npm run build`. A pull-request workflow runs them in CI.
+
 ### Performance
 
 - Home page HTML reduced from about 2.3 MB to 140 KB by no longer rendering a hidden card for every tool.
