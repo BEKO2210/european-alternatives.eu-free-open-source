@@ -128,4 +128,28 @@ export const erpTools: Tool[] = [
     featured: false,
     addedDate: '2025-07-01',
   },
+  {
+    id: 'solooffice',
+    name: 'SoloOffice',
+    slug: 'solooffice',
+    tagline: 'Selbst hostbare Rechnungssoftware für kleine Betriebe (Beta)',
+    taglineEn: 'Self-hosted invoicing for small businesses (beta)',
+    description:
+      'SoloOffice ist eine deutschsprachige Beta für Angebote, Aufträge und E-Rechnungen. Die Belegerkennung läuft lokal; importierte Kontoauszüge helfen bei der Vorbereitung der EÜR. Die App lässt sich mit Docker Compose betreiben, bietet aber weder DATEV-Export noch ELSTER-Übertragung und ersetzt kein vollständiges ERP.',
+    descriptionEn:
+      'SoloOffice is a German-language beta for quotes, orders and e-invoices. It processes receipts locally and uses imported bank statements to help prepare German income-surplus accounts (EÜR). It can be self-hosted with Docker Compose, but has no DATEV export or ELSTER submission and is not a full ERP suite.',
+    website: 'https://solooffice.de/',
+    github: 'https://github.com/TingelTangelBob/SoloOffice',
+    license: 'AGPL-3.0',
+    categories: ['erp'],
+    replacesTools: ['Lexware Office', 'sevdesk'],
+    selfHostable: true,
+    logoPlaceholderEmoji: '🧾',
+    lastUpdated: '2026-12-12',
+    tags: ['rechnungen', 'e-rechnung', 'euer', 'ocr', 'docker', 'beta'],
+    difficulty: 'mittel',
+    platforms: ['web', 'linux', 'docker'],
+    featured: false,
+    addedDate: '2026-12-13',
+  },
 ];
