@@ -496,4 +496,28 @@ export const kiMlTools: Tool[] = [
     featured: false,
     addedDate: '2026-12-09',
   },
+  {
+    id: 'uniquechat',
+    name: 'UniqueChat',
+    slug: 'uniquechat',
+    tagline: 'Lokaler Chat mit Hugging-Face-Modellen',
+    taglineEn: 'Local chat with Hugging Face models',
+    description:
+      'UniqueChat ist eine Python-Oberfläche für lokale Chats mit Hugging-Face-Modellen. Nach dem ersten Modelldownload läuft der Chat offline; Textdateien und Bilder lassen sich je nach Modell anhängen. UniqueChat ist eine Alternative zu ChatGPT für einfache Chats, bietet aber keine Websuche, Teamfunktionen oder verwalteten Cloud-Modelle.',
+    descriptionEn:
+      'UniqueChat is a Python interface for chatting locally with Hugging Face models. After the initial model download, chat runs offline; text files and images can be attached with compatible models. UniqueChat is an alternative to ChatGPT for basic chat, but does not offer web search, team features, or managed cloud models.',
+    website: 'https://pypi.org/project/uniquechat/',
+    github: 'https://github.com/uniqueopensource/uniquechat',
+    license: 'MIT',
+    categories: ['ki-ml'],
+    replacesTools: ['ChatGPT'],
+    selfHostable: true,
+    logoPlaceholderEmoji: '💬',
+    lastUpdated: '2026-12-14',
+    tags: ['llm', 'local-ai', 'offline', 'hugging-face', 'python'],
+    difficulty: 'mittel',
+    platforms: ['linux', 'docker'],
+    featured: false,
+    addedDate: '2026-12-14',
+  },
 ];
