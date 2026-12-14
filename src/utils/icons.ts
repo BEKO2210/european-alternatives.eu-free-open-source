@@ -1,5 +1,6 @@
 import * as SimpleIcons from 'simple-icons';
 import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 export const TOOL_ICON_MAP: Record<string, string> = {
   // Betriebssysteme
@@ -167,8 +168,8 @@ export const TOOL_ICON_MAP: Record<string, string> = {
   'grafana-operator': 'grafana',
 };
 
-export function getSimpleIcon(toolSlug: string): { svg: string; color: string } | null {
-  const iconSlug = TOOL_ICON_MAP[toolSlug];
+export function getSimpleIcon(toolSlug: string, explicitIconSlug?: string): { svg: string; color: string } | null {
+  const iconSlug = explicitIconSlug ?? TOOL_ICON_MAP[toolSlug];
   if (!iconSlug) return null;
 
   const key = `si${iconSlug.charAt(0).toUpperCase()}${iconSlug.slice(1)}`;
@@ -179,7 +180,8 @@ export function getSimpleIcon(toolSlug: string): { svg: string; color: string } 
 }
 
 export function hasLocalLogo(toolSlug: string): boolean {
-  return existsSync(new URL(`../../public/logos/${toolSlug}.png`, import.meta.url));
+  // Astro bundles this module outside src/ before prerendering.
+  return existsSync(resolve('public', 'logos', `${toolSlug}.png`));
 }
 
 export function getIconForTool(toolSlug: string, emoji: string): string {

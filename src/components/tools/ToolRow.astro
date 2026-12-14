@@ -2,7 +2,7 @@
 import type { Tool } from '../../data/types';
 import { Icon } from 'astro-icon/components';
 import { getLicenseBadgeClass } from '../../utils/tools';
-import { getSimpleIcon, hasLocalLogo } from '../../utils/icons';
+import ToolLogo from './ToolLogo.astro';
 import MaintenanceBadge from '../ui/MaintenanceBadge.astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 
@@ -15,10 +15,6 @@ const base = import.meta.env.BASE_URL;
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const licenseBadge = getLicenseBadgeClass(tool.license);
-const simpleIcon = getSimpleIcon(tool.simpleIconsSlug ?? tool.slug);
-const localLogo = hasLocalLogo(tool.slug);
-const initialLogoUrl = localLogo ? `${base}logos/${tool.slug}.png` : tool.logoUrl;
-const fallbackLogoUrl = localLogo ? tool.logoUrl ?? '' : '';
 const toolPath = t('path.tool');
 
 const platformMeta: Record<string, { icon: string; label: string }> = {
@@ -31,15 +27,6 @@ const platformMeta: Record<string, { icon: string; label: string }> = {
   docker: { icon: 'simple-icons:docker', label: 'Docker' },
 };
 
-function getToolColor(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const colors = ['#6366f1', '#a855f7', '#06b6d4', '#22c55e', '#f97316', '#ef4444', '#eab308', '#ec4899', '#8b5cf6', '#14b8a6'];
-  return colors[Math.abs(hash) % colors.length];
-}
-const toolColor = getToolColor(tool.name);
 const tagline = lang === 'en' && tool.taglineEn ? tool.taglineEn : tool.tagline;
 ---
 
@@ -49,35 +36,7 @@ const tagline = lang === 'en' && tool.taglineEn ? tool.taglineEn : tool.tagline;
   style="border-bottom: 1px solid var(--color-border); transition: background-color 150ms ease-out"
 >
   <div class="icon-chip w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
-    {simpleIcon ? (
-      <div class="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center" style={`color: ${simpleIcon.color}`} set:html={simpleIcon.svg} />
-    ) : initialLogoUrl ? (
-      <>
-        <img
-          src={initialLogoUrl}
-          data-logo-url={fallbackLogoUrl}
-          alt=""
-          width="28"
-          height="28"
-          class="w-7 h-7 object-contain tool-row-logo"
-          loading="lazy"
-          decoding="async"
-        />
-        <span
-          class="tool-row-logo-fallback hidden items-center justify-center w-full h-full text-sm font-bold text-white rounded-lg"
-          style={`background: ${toolColor}`}
-        >
-          {tool.name.charAt(0).toUpperCase()}
-        </span>
-      </>
-    ) : (
-      <span
-        class="flex items-center justify-center w-full h-full text-sm font-bold text-white rounded-lg"
-        style={`background: ${toolColor}`}
-      >
-        {tool.name.charAt(0).toUpperCase()}
-      </span>
-    )}
+    <ToolLogo tool={tool} variant="row" />
   </div>
 
   <div class="min-w-0 flex-1 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-x-4 items-baseline">
@@ -135,22 +94,3 @@ const tagline = lang === 'en' && tool.taglineEn ? tool.taglineEn : tool.tagline;
     background-color: var(--color-bg-secondary);
   }
 </style>
-
-<script>
-  document.querySelectorAll('.tool-row-logo').forEach(node => {
-    const img = node as HTMLImageElement;
-    const handleError = () => {
-      const logoUrl = img.dataset.logoUrl;
-      if (logoUrl && !img.dataset.triedLogoUrl) {
-        img.dataset.triedLogoUrl = 'true';
-        img.src = logoUrl;
-        return;
-      }
-      img.style.display = 'none';
-      const fallback = img.nextElementSibling as HTMLElement | null;
-      if (fallback) fallback.style.display = 'flex';
-    };
-    img.addEventListener('error', handleError);
-    if (img.complete && img.naturalWidth === 0) handleError();
-  });
-</script>

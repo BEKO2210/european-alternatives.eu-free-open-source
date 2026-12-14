@@ -926,6 +926,8 @@ def generate_auto_tools_ts(tools: list[dict], repo_root: str) -> None:
             lines.append(f"    hostedService: '{_ts_escape(tool['hostedService'])}',")
         if tool.get("logoPlaceholderEmoji"):
             lines.append(f"    logoPlaceholderEmoji: '{tool['logoPlaceholderEmoji']}',")
+        if tool.get("logoUnavailable"):
+            lines.append("    logoUnavailable: true,")
         if tool.get("logoUrl"):
             lines.append(f"    logoUrl: '{_ts_escape(tool['logoUrl'])}',")
         if tool.get("stars") is not None:
@@ -1085,7 +1087,6 @@ def filter_and_categorize(
         homepage = repo.get("homepage") or ""
         pushed_at = repo.get("pushed_at", today)
         html_url = repo.get("html_url", f"https://github.com/{full_name}")
-        owner_avatar = (repo.get("owner") or {}).get("avatar_url", "")
 
         # --- Filters ---
         if archived or disabled:
@@ -1095,15 +1096,8 @@ def filter_and_categorize(
         if is_excluded_repo(name):
             continue
 
-        # Tool catalog rule: every entry must show *something* to the
-        # user. We require BOTH a usable description (>= 15 chars) AND an
-        # owner avatar URL we can fall back to as a logo. If either is
-        # missing we'd render an empty card, which is worse than nothing.
-        clean_desc = description.strip()
-        if len(clean_desc) < 15:
-            continue
-        if not owner_avatar:
-            log(f"  Skipped (no owner avatar to use as logo): {full_name}")
+        # Require a usable description; a missing project logo has an explicit fallback.
+        if len(description.strip()) < 15:
             continue
 
         slug = make_slug(name)
@@ -1169,7 +1163,7 @@ def filter_and_categorize(
             "replacesTools": CATEGORY_REPLACES.get(category, []),
             "selfHostable": True,
             "logoPlaceholderEmoji": CATEGORY_EMOJI.get(category, "🔧"),
-            "logoUrl": owner_avatar if owner_avatar else None,
+            "logoUnavailable": True,  # Use an icon if one resolves, never an owner avatar.
             "stars": stars,
             "lastUpdated": pushed_at[:10] if pushed_at else today,
             "tags": tags,

@@ -1,0 +1,79 @@
+---
+import type { Tool } from '../../data/types';
+import { getSimpleIcon, hasLocalLogo } from '../../utils/icons';
+
+interface Props {
+  tool: Tool;
+  variant: 'card' | 'row' | 'detail';
+}
+
+const { tool, variant } = Astro.props;
+const styles = {
+  card: ['w-5 h-5', 'w-7 h-7', 'text-base rounded-xl', 28],
+  row: ['w-4 h-4 sm:w-5 sm:h-5', 'w-7 h-7', 'text-sm rounded-lg', 28],
+  detail: ['w-10 h-10', 'w-14 h-14', 'text-3xl rounded-2xl', 56],
+} as const;
+const [svgClass, imageClass, fallbackClass, size] = styles[variant];
+const simpleIcon = getSimpleIcon(tool.slug, tool.simpleIconsSlug);
+const local = hasLocalLogo(tool.slug);
+const imageUrl = local ? `${import.meta.env.BASE_URL}logos/${tool.slug}.png` : simpleIcon ? undefined : tool.logoUrl;
+const backupUrl = local ? tool.logoUrl : undefined;
+let hash = 0;
+for (let i = 0; i < tool.name.length; i++) {
+  hash = tool.name.charCodeAt(i) + ((hash << 5) - hash);
+}
+const colors = ['#6366f1', '#a855f7', '#06b6d4', '#22c55e', '#f97316', '#ef4444', '#eab308', '#ec4899', '#8b5cf6', '#14b8a6'];
+const color = colors[Math.abs(hash) % colors.length];
+const placeholder = tool.logoUnavailable && tool.logoPlaceholderEmoji?.trim()
+  ? tool.logoPlaceholderEmoji
+  : tool.name.charAt(0).toUpperCase();
+---
+
+{imageUrl && (
+  <img
+    src={imageUrl}
+    data-tool-logo
+    data-backup-url={backupUrl}
+    alt=""
+    width={size}
+    height={size}
+    class:list={[imageClass, 'object-contain']}
+    loading={variant === 'detail' ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+)}
+{simpleIcon ? (
+  <div
+    data-tool-logo-fallback
+    aria-hidden="true"
+    class:list={[svgClass, 'items-center justify-center tool-simple-icon', imageUrl ? 'hidden' : 'flex']}
+    style={`color: ${simpleIcon.color}`}
+    set:html={simpleIcon.svg}
+  />
+) : (
+  <span
+    data-tool-logo-fallback
+    aria-hidden="true"
+    class:list={[fallbackClass, 'items-center justify-center w-full h-full font-bold text-white', imageUrl ? 'hidden' : 'flex']}
+    style={`background: ${color}`}
+  >
+    {placeholder}
+  </span>
+)}
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('[data-tool-logo]').forEach((img) => {
+    const handleError = () => {
+      const backupUrl = img.dataset.backupUrl;
+      if (backupUrl && !img.dataset.triedBackup) {
+        img.dataset.triedBackup = 'true';
+        img.src = backupUrl;
+        return;
+      }
+      img.classList.add('hidden');
+      img.nextElementSibling?.classList.replace('hidden', 'flex');
+    };
+    img.addEventListener('error', handleError);
+    if (img.complete && img.naturalWidth === 0) handleError();
+  });
+</script>

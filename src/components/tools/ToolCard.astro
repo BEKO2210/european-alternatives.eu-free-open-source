@@ -2,7 +2,7 @@
 import type { Tool } from '../../data/types';
 import { Icon } from 'astro-icon/components';
 import { getLicenseBadgeClass, getDifficultyBadgeClass } from '../../utils/tools';
-import { getSimpleIcon, hasLocalLogo } from '../../utils/icons';
+import ToolLogo from './ToolLogo.astro';
 import MaintenanceBadge from '../ui/MaintenanceBadge.astro';
 import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 
@@ -17,10 +17,6 @@ const t = useTranslations(lang);
 const licenseBadge = getLicenseBadgeClass(tool.license);
 const diffBadge = getDifficultyBadgeClass(tool.difficulty);
 const diffLabel = t(`difficulty.${tool.difficulty}` as any);
-const simpleIcon = getSimpleIcon(tool.simpleIconsSlug ?? tool.slug);
-const localLogo = hasLocalLogo(tool.slug);
-const initialLogoUrl = localLogo ? `${base}logos/${tool.slug}.png` : tool.logoUrl;
-const fallbackLogoUrl = localLogo ? tool.logoUrl ?? '' : '';
 
 const lastUpdatedDate = tool.lastUpdated ? new Date(tool.lastUpdated) : null;
 const monthKey = lastUpdatedDate ? `tool.months.${lastUpdatedDate.getMonth()}` as any : null;
@@ -40,16 +36,6 @@ const platformMeta: Record<string, { icon: string; label: string }> = {
   docker: { icon: 'simple-icons:docker', label: 'Docker' },
 };
 
-function getToolColor(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const colors = ['#6366f1', '#a855f7', '#06b6d4', '#22c55e', '#f97316', '#ef4444', '#eab308', '#ec4899', '#8b5cf6', '#14b8a6'];
-  return colors[Math.abs(hash) % colors.length];
-}
-
-const toolColor = getToolColor(tool.name);
 const tagline = lang === 'en' && tool.taglineEn ? tool.taglineEn : tool.tagline;
 const replacesShown = tool.replacesTools.slice(0, 2);
 const replacesExtra = tool.replacesTools.length - replacesShown.length;
@@ -62,35 +48,7 @@ const replacesExtra = tool.replacesTools.length - replacesShown.length;
   {/* Top: identity + meta corner */}
   <div class="flex items-start gap-3">
     <div class="icon-chip w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden">
-      {simpleIcon ? (
-        <div class="w-5 h-5 flex items-center justify-center tool-simple-icon" style={`color: ${simpleIcon.color}`} set:html={simpleIcon.svg} />
-      ) : initialLogoUrl ? (
-        <>
-          <img
-            src={initialLogoUrl}
-            data-logo-url={fallbackLogoUrl}
-            alt=""
-            width="28"
-            height="28"
-            class="w-7 h-7 object-contain tool-logo"
-            loading="lazy"
-            decoding="async"
-          />
-          <span
-            class="tool-logo-fallback hidden items-center justify-center w-full h-full text-base font-bold text-white rounded-xl"
-            style={`background: ${toolColor}`}
-          >
-            {tool.name.charAt(0).toUpperCase()}
-          </span>
-        </>
-      ) : (
-        <span
-          class="flex items-center justify-center w-full h-full text-base font-bold text-white rounded-xl"
-          style={`background: ${toolColor}`}
-        >
-          {tool.name.charAt(0).toUpperCase()}
-        </span>
-      )}
+      <ToolLogo tool={tool} variant="card" />
     </div>
 
     <div class="min-w-0 flex-1">
@@ -166,22 +124,3 @@ const replacesExtra = tool.replacesTools.length - replacesShown.length;
     <Icon name="lucide:arrow-up-right" size={14} />
   </span>
 </a>
-
-<script>
-  document.querySelectorAll('.tool-logo').forEach(node => {
-    const img = node as HTMLImageElement;
-    const handleError = () => {
-      const logoUrl = img.dataset.logoUrl;
-      if (logoUrl && !img.dataset.triedLogoUrl) {
-        img.dataset.triedLogoUrl = 'true';
-        img.src = logoUrl;
-        return;
-      }
-      img.style.display = 'none';
-      const fallback = img.nextElementSibling as HTMLElement | null;
-      if (fallback) fallback.style.display = 'flex';
-    };
-    img.addEventListener('error', handleError);
-    if (img.complete && img.naturalWidth === 0) handleError();
-  });
-</script>
