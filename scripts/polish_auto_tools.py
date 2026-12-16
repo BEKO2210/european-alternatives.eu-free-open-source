@@ -439,6 +439,8 @@ def main() -> None:
             out_lines.append(
                 f"    logoPlaceholderEmoji: '{tool['logoPlaceholderEmoji']}',"
             )
+        if tool.get("logoUnavailable"):
+            out_lines.append("    logoUnavailable: true,")
         if tool.get("logoUrl"):
             out_lines.append(f"    logoUrl: '{_ts_escape(tool['logoUrl'])}',")
         if tool.get("stars") is not None:

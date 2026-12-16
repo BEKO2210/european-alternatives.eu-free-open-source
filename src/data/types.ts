@@ -14,6 +14,8 @@ export interface Tool {
   selfHostable: boolean;
   hostedService?: string;
   logoUrl?: string;
+  /** Explicit fallback when no first-party project logo is available. */
+  logoUnavailable?: boolean;
   logoPlaceholderEmoji?: string;
   stars?: number;
   lastUpdated: string;

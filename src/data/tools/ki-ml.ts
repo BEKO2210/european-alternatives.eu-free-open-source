@@ -512,6 +512,7 @@ export const kiMlTools: Tool[] = [
     categories: ['ki-ml'],
     replacesTools: ['ChatGPT'],
     selfHostable: true,
+    logoUnavailable: true, // No separate UniqueChat artwork in the project or its docs.
     logoPlaceholderEmoji: '💬',
     lastUpdated: '2026-12-11',
     tags: ['llm', 'local-ai', 'offline', 'hugging-face', 'python'],
