@@ -343,13 +343,10 @@ const categoryIconMap: Record<string, string> = {
       }
       attempt++;
       showLoading();
-      // mShots generates screenshots asynchronously and expects clients to
-      // request the same URL again. A cache-busting query would start a new
-      // capture instead of retrieving the screenshot that is now ready.
-      img.removeAttribute('src');
-      window.requestAnimationFrame(() => {
-        if (!settled) img.src = originalSrc;
-      });
+      // Browsers answer a repeated image URL from memory, so the placeholder
+      // would come back without a request. The extra parameter forces one;
+      // mShots still returns the capture that is already in progress.
+      img.src = `${originalSrc}&retry=${attempt}`;
     };
 
     const onLoad = () => {
