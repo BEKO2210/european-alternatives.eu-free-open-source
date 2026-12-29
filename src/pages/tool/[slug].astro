@@ -4,8 +4,10 @@ import SearchModal from '../../components/ui/SearchModal.astro';
 import ToolDetail from '../../components/tools/ToolDetail.astro';
 import { allTools } from '../../data/tools/index';
 import { categories } from '../../data/categories';
+import { checkNewToolLogos } from '../../utils/check-tool-logos';
 
 export function getStaticPaths() {
+  if (import.meta.env.PROD) checkNewToolLogos(allTools);
   return allTools.map((tool) => ({
     params: { slug: tool.slug },
   }));

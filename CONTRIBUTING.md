@@ -63,7 +63,14 @@ Das Tool muss dem `Tool` Interface aus `src/data/types.ts` entsprechen:
 }
 ```
 
-#### Schritt 4: Slug registrieren
+#### Schritt 4: Logo und Slug hinterlegen
+
+Speichere das offizielle Projekt- oder App-Icon als PNG unter `public/logos/<slug>.png`
+(ideal: quadratisch, 128–256 px) und nenne die Quelle im PR. Alternativ kannst du
+ein passendes `simpleIconsSlug` angeben. Verwende kein GitHub-Profilbild als
+Ersatz für ein Projektlogo. Gibt es kein offizielles Logo, markiere den Eintrag
+mit `logoUnavailable: true` und setze ein passendes `logoPlaceholderEmoji`.
+Die Prüfung beim Build verlangt für neue Einträge eine dieser Optionen.
 
 Füge den Slug deines Tools zu `scripts/existing_slugs.json` hinzu.
 Das verhindert, dass das Auto-Discovery-System ein Duplikat erstellt.
@@ -114,7 +121,7 @@ Erstelle ein Issue mit dem Template **"Fehler melden"**.
 - Mindestens ein Kategorie-Slug aus den bestehenden 39 Kategorien
 - Aussagekräftige `tagline` (kurz) und `description` (2-3 Sätze)
 - Korrekte `replacesTools` — welche bekannten proprietären Tools ersetzt es?
-- Ein Emoji als `logoPlaceholderEmoji` das zum Tool passt
+- Ein offizielles Logo oder eine ausdrücklich markierte Ausnahme mit passendem Ersatzsymbol
 - Aktuelle Datumsangaben in `lastUpdated` und `addedDate`
 
 ---

@@ -64,14 +64,16 @@ import SearchModal from '../components/ui/SearchModal.astro';
   replacesTools: ['Proprietäres Tool'],
   selfHostable: true,
   hostedService: 'https://hosted.example.com',
-  logoPlaceholderEmoji: '',
+  // Logo: public/logos/tool-slug.png oder simpleIconsSlug.
+  // Nur ohne offizielles Logo: logoUnavailable: true,
+  logoPlaceholderEmoji: '🔧',
   stars: 1000,
   lastUpdated: '2024-01-01',
   tags: ['tag1', 'tag2'],
   difficulty: 'einfach',
   platforms: ['linux', 'docker', 'web'],
   featured: false,
-  addedDate: '2024-01-01',
+  addedDate: 'YYYY-MM-DD', // Datum der Aufnahme
 }`}</code></pre>
       </section>
 
