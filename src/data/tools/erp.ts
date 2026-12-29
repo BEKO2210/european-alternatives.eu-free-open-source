@@ -168,6 +168,7 @@ export const erpTools: Tool[] = [
     categories: ['erp'],
     replacesTools: ['PDF24 E-Rechnung'],
     selfHostable: true,
+    logoUnavailable: true, // No project logo in the repository.
     logoPlaceholderEmoji: '🧾',
     lastUpdated: '2026-12-25',
     tags: ['e-rechnung', 'xrechnung', 'zugferd', 'girocode', 'iban', 'rechnungen'],
